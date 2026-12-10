@@ -1,0 +1,2185 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>學測英文單字全攻略｜詞性・例句・動詞搭配・隨堂測驗</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    body {
+      font-family: "Inter", "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .word-highlight {
+      background-color: #eef2ff;
+      color: #3730a3;
+      font-weight: 600;
+      padding: 0 4px;
+      border-radius: 4px;
+    }
+    .quiz-option {
+      transition: all 0.15s ease;
+    }
+    .quiz-option:hover:not(:disabled) {
+      border-color: #6366f1;
+      background-color: #f5f3ff;
+    }
+    @media (max-width: 640px) {
+      .hide-scrollbar::-webkit-scrollbar {
+        display: none;
+      }
+      .hide-scrollbar {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Navigation & Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+          <i data-lucide="book-open-check" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">學測英文單字複習系統 <span class="text-xs font-medium bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded-full ml-1">v1.1 擴充版</span></h1>
+          <p class="text-xs text-slate-500 hidden sm:block">精選字庫 × 高中 7,000 詞彙索引 × AI 即時生成三例句與三題測驗</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="openAiSettingsBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-lg text-xs sm:text-sm font-medium bg-violet-50 hover:bg-violet-100 text-violet-700 border border-violet-200 transition shrink-0">
+          <span id="aiStatusDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">AI 擴充設定</span>
+          <span class="sm:hidden">AI</span>
+        </button>
+        <button id="openBankBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-lg text-xs sm:text-sm font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition shrink-0">
+          <i data-lucide="library" class="w-4 h-4 text-indigo-600"></i>
+          <span>內建字庫</span>
+          <span id="progressBadge" class="bg-indigo-600 text-white text-xs px-1.5 py-0.5 rounded-full">0/12</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-6 space-y-6">
+
+    <!-- Search Section -->
+    <section class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+      <form id="searchForm" class="relative">
+        <label for="wordInput" class="block text-sm font-semibold text-slate-700 mb-2">輸入要複習的英文單字</label>
+        <div class="flex gap-2">
+          <div class="relative flex-1">
+            <i data-lucide="search" class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input
+              id="wordInput"
+              type="text"
+              autocomplete="off"
+              placeholder="例如：appeal, address, commit, conduct..."
+              class="w-full pl-10 pr-9 py-2.5 sm:py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-base text-slate-900 placeholder:text-slate-400"
+            />
+            <button id="clearInputBtn" type="button" aria-label="清除輸入" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+            <!-- Autocomplete Dropdown -->
+            <div id="autocompleteList" class="hidden absolute left-0 right-0 top-full mt-1.5 bg-white border border-slate-200 rounded-xl shadow-lg z-20 max-h-60 overflow-y-auto divide-y divide-slate-100"></div>
+          </div>
+          <button
+            id="searchBtn"
+            type="submit"
+            class="px-5 sm:px-6 py-2.5 sm:py-3 bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white font-semibold rounded-xl shadow-sm transition flex items-center gap-2 shrink-0"
+          >
+            <span>查詢</span>
+          </button>
+        </div>
+      </form>
+
+      <!-- Quick Word Chips -->
+      <div class="mt-3.5 flex items-center gap-2 overflow-x-auto hide-scrollbar pb-1">
+        <span class="text-xs font-medium text-slate-500 shrink-0">快速測試：</span>
+        <div id="quickChips" class="flex items-center gap-1.5"></div>
+      </div>
+      <div class="mt-2.5 pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+        <span id="wordlistStatus" class="inline-flex items-center gap-1.5">
+          <i data-lucide="database" class="w-3.5 h-3.5 text-indigo-500"></i>
+          <span>正在載入台灣高中英文參考詞彙表…</span>
+        </span>
+        <span class="text-slate-400">支援精選 12 字完整解析 ＋ 高中數千字查詢與測驗</span>
+      </div>
+    </section>
+
+    <!-- Toast / Inline Alert -->
+    <div id="inlineAlert" class="hidden rounded-xl border px-4 py-3 text-sm flex items-start gap-2.5"></div>
+
+    <!-- Dynamic Result Area -->
+    <div id="resultContainer" class="space-y-6"></div>
+
+  </main>
+
+  <!-- Word Bank Modal -->
+  <div id="bankModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-xl border border-slate-200">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">第一版內建學測高頻字庫</h2>
+          <p class="text-xs text-slate-500 mt-0.5">共收錄 12 個大考中心核心單字（含完整詞性、三來源例句與隨堂測驗）</p>
+        </div>
+        <button id="closeBankBtn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="bankGrid" class="p-5 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+    </div>
+  </div>
+
+  <!-- AI Settings Modal -->
+  <div id="aiModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="sparkles" class="w-5 h-5 text-violet-600"></i>
+          <h2 class="text-lg font-bold text-slate-900">AI 無限擴充設定（選填）</h2>
+        </div>
+        <button id="closeAiBtn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-4 text-sm">
+        <p class="text-slate-600 leading-relaxed">
+          單一靜態網頁無法預先寫死 8,000 個單字的 48,000 句雙語例句。填入您自己的 <strong>Gemini API Key</strong>（僅儲存在您的瀏覽器本地），查詢任何高中單字時即可即時生成「完整詞性＋課文／學測／生活三例句＋動詞介繫詞＋三題學測測驗」並自動快取。
+        </p>
+        <div>
+          <label for="geminiKeyInput" class="block text-xs font-semibold text-slate-700 mb-1.5">Gemini API Key（選填）</label>
+          <input id="geminiKeyInput" type="password" placeholder="AIza..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-violet-500 text-sm font-mono" />
+        </div>
+        <div class="flex items-center justify-between gap-2 pt-2">
+          <button id="clearAiKeyBtn" type="button" class="px-3.5 py-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-semibold">清除金鑰</button>
+          <button id="saveAiKeyBtn" type="button" class="px-5 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs sm:text-sm font-semibold shadow-sm">儲存設定</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="border-t border-slate-200 bg-white mt-8">
+    <div class="max-w-4xl mx-auto px-4 py-4 text-xs text-slate-500 flex flex-col sm:flex-row items-center justify-between gap-2">
+      <span>學測英文單字複習系統 v1.1（精選核心字＋台灣高中詞彙庫＋AI 即時擴充）</span>
+      <span>例句來源標註：學測歷屆 / 高中課文 / 生活常用語</span>
+    </div>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. 內建學測高頻核心單字資料庫 (12 Words)
+    // =========================================================================
+    const VOCAB_DB = {
+      appeal: {
+        word: "appeal",
+        phonetic: "/əˈpil/",
+        level: "大考中心 Level 4",
+        posSummary: "n. 吸引力；呼籲；上訴 / v. 吸引；呼籲；上訴",
+        meanings: [
+          {
+            pos: "n.",
+            posLabel: "名詞",
+            chinese: "吸引力、魅力；呼籲、懇求；上訴",
+            examples: [
+              {
+                source: "學測歷屆",
+                sourceDetail: "115年學測閱讀",
+                en: "The timeless appeal of their classical design makes spiral staircases a much-desired feature in luxury homes, offices, and public buildings nowadays.",
+                zh: "螺旋樓梯古典設計的永恆魅力，使其成為現今豪宅、辦公室與公共建築中備受青睞的特色。"
+              },
+              {
+                source: "學測歷屆",
+                sourceDetail: "113年學測詞彙題",
+                en: "As blood supplies have fallen to a critically low level, many hospitals are making an appeal for the public to donate blood.",
+                zh: "由於血液庫存已降至極低水準，許多醫院正呼籲大眾捐血。"
+              },
+              {
+                source: "生活常用語",
+                sourceDetail: "日常評價",
+                en: "This small café has a cozy appeal that keeps students coming back every weekend.",
+                zh: "這間小咖啡廳有種溫馨的吸引力，讓學生每個週末都想再來。"
+              }
+            ]
+          },
+          {
+            pos: "v.",
+            posLabel: "動詞",
+            chinese: "吸引、投合；呼籲、請求；上訴",
+            examples: [
+              {
+                source: "高中課文",
+                sourceDetail: "高中英文必修語境",
+                en: "Brightly colored packaging is often designed to appeal to young children in supermarkets.",
+                zh: "鮮豔的包裝設計通常是為了在超市吸引年幼的孩子。"
+              },
+              {
+                source: "學測歷屆",
+                sourceDetail: "學測常考情境",
+                en: "The environmental group appealed to the government to enforce stricter laws against illegal dumping.",
+                zh: "該環保團體呼籲政府執行更嚴格的法律，以防範非法傾倒廢棄物。"
+              },
+              {
+                source: "生活常用語",
+                sourceDetail: "日常對話",
+                en: "Horror movies don't really appeal to me; I prefer comedies.",
+                zh: "恐怖片對我來說沒什麼吸引力；我比較喜歡喜劇片。"
+              }
+            ]
+          }
+        ],
+        verbCollocations: [
+          {
+            pattern: "appeal to + 人 / 事物",
+            meaning: "對…有吸引力；迎合…的興趣",
+            en: "The new curriculum aims to appeal to students with different learning styles.",
+            zh: "新課綱旨在吸引具備不同學習風格的學生。"
+          },
+          {
+            pattern: "appeal to + 人 + to V",
+            meaning: "向某人呼籲／懇求去做某事",
+            en: "The mayor appealed to citizens to conserve water during the severe drought.",
+            zh: "市長呼籲市民在嚴重乾旱期間節約用水。"
+          },
+          {
+            pattern: "appeal for + 名詞",
+            meaning: "呼籲給予…（援助、捐款等）",
+            en: "Aid agencies appealed for emergency food and medical supplies after the earthquake.",
+            zh: "地震發生後，救援機構呼籲各界提供緊急糧食與醫療物資。"
+          }
+        ],
+        quiz: [
+          {
+            question: "As blood supplies have fallen to a critically low level, many hospitals are making an ______ for the public to donate blood.",
+            options: ["appeal", "approach", "aspect", "account"],
+            answer: 0,
+            explanation: "本題出自 113 年學測詞彙題。make an appeal for... 意為「呼籲…」。句意為醫院呼籲大眾捐血。"
+          },
+          {
+            question: "That kind of fast-paced video game doesn't really ______ to my sister; she enjoys quiet puzzle games more.",
+            options: ["commit", "appeal", "conduct", "concern"],
+            answer: 1,
+            explanation: "appeal to sb 表示「對某人有吸引力」，符合「我姊姊比較喜歡安靜的益智遊戲」的語意。"
+          },
+          {
+            question: "The charity organization appealed ______ local businesses ______ financial support for the shelter.",
+            options: ["for; to", "to; for", "with; on", "at; of"],
+            answer: 1,
+            explanation: "appeal to + 對象 + for + 事物，表示「向某人／機構呼籲請求某物」。"
+          }
+        ]
+      },
+
+      address: {
+        word: "address",
+        phonetic: "/əˈdrɛs/",
+        level: "大考中心 Level 3",
+        posSummary: "n. 地址；演說 / v. 處理（問題）；對…演說；寫地址",
+        meanings: [
+          {
+            pos: "n.",
+            posLabel: "名詞",
+            chinese: "地址、住址；演說、致詞",
+            examples: [
+              {
+                source: "生活常用語",
+                sourceDetail: "日常填表",
+                en: "Please make sure your email address is spelled correctly before submitting the form.",
+                zh: "送出表單前，請確認你的電子郵件地址拼寫正確。"
+              },
+              {
+                source: "高中課文",
+                sourceDetail: "歷史與演說課文",
+                en: "Abraham Lincoln's Gettysburg Address is remembered as one of the greatest speeches in American history.",
+                zh: "亞伯拉罕・林肯的《蓋茨堡演說》被視為美國歷史上最偉大的演講之一。"
+              },
+              {
+                source: "學測歷屆",
+                sourceDetail: "學測聽力／閱讀常見語境",
+                en: "The principal delivered an inspiring welcome address to all the incoming freshmen.",
+                zh: "校長向所有新生發表了一場鼓舞人心的歡迎致詞。"
+              }
+            ]
+          },
+          {
+            pos: "v.",
+            posLabel: "動詞",
+            chinese: "設法解決、處理（問題）；向…發表演說；寫收件地址",
+            examples: [
+              {
+                source: "學測歷屆",
+                sourceDetail: "學測高頻核心用法",
+                en: "Immediate action must be taken to address the issue of plastic pollution in the oceans.",
+                zh: "必須立即採取行動來處理海洋塑膠污染的問題。"
+              },
+              {
+                source: "高中課文",
+                sourceDetail: "社會議題單元",
+                en: "The report addresses several major challenges faced by Taiwan's aging society.",
+                zh: "這份報告探討並處理了台灣高齡化社會所面臨的幾項主要挑戰。"
+              },
+              {
+                source: "生活常用語",
+                sourceDetail: "書信與職場",
+                en: "The letter was addressed to the manager, not to me.",
+                zh: "這封信是寫給經理的，不是寫給我的。"
+              }
+            ]
+          }
+        ],
+        verbCollocations: [
+          {
+            pattern: "address + an issue / a problem",
+            meaning: "處理、解決某個問題（學測寫作神好用搭配！）",
+            en: "Schools should offer workshops to address cyberbullying among teenagers.",
+            zh: "學校應該舉辦工作坊來處理青少年之間的網路霸凌問題。"
+          },
+          {
+            pattern: "address + sb + as ...",
+            meaning: "稱呼某人為…",
+            en: "In formal letters, you should address the professor as Dr. Lin.",
+            zh: "在正式書信中，你應該稱呼這位教授為林博士。"
+          },
+          {
+            pattern: "address oneself to + sth",
+            meaning: "專注於、致力於處理某事",
+            en: "The committee will now address itself to the budget plan for next year.",
+            zh: "委員會現在將專注處理明年度的預算計畫。"
+          }
+        ],
+        quiz: [
+          {
+            question: "The city government is looking for effective ways to ______ the serious traffic congestion during rush hour.",
+            options: ["address", "appeal", "reflect", "aspect"],
+            answer: 0,
+            explanation: "address 當動詞時常搭配 issue、problem、congestion 等詞，表示「著手處理、解決」。"
+          },
+          {
+            question: "In her opening ______, the guest speaker thanked everyone for attending the science fair.",
+            options: ["charge", "address", "demand", "commit"],
+            answer: 1,
+            explanation: "opening address 意為「開幕致詞／演說」，為名詞用法。"
+          },
+          {
+            question: "This package is ______ to Ms. Chen at Room 302, so please leave it at the front desk.",
+            options: ["addressed", "appealed", "conducted", "engaged"],
+            answer: 0,
+            explanation: "be addressed to sb 表示「收件人為某人；寄給某人」。"
+          }
+        ]
+      },
+
+      account: {
+        word: "account",
+        phonetic: "/əˈkaʊnt/",
+        level: "大考中心 Level 3",
+        posSummary: "n. 帳戶；描述、報告；原因 / v. 解釋；佔（比例）",
+        meanings: [
+          {
+            pos: "n.",
+            posLabel: "名詞",
+            chinese: "帳戶、帳號；敘述、報導；理由",
+            examples: [
+              {
+                source: "生活常用語",
+                sourceDetail: "日常數位生活",
+                en: "You need to create a user account before you can download the study materials.",
+                zh: "你需要先建立一個使用者帳號，才能下載這些學習教材。"
+              },
+              {
+                source: "高中課文",
+                sourceDetail: "新聞與傳記選讀",
+                en: "The survivor gave a vivid account of how he escaped from the burning building.",
+                zh: "那名生還者生動地描述了他如何從起火的大樓中逃生。"
+              },
+              {
+                source: "學測歷屆",
+                sourceDetail: "學測常見片語語境",
+                en: "On no account should students leave their personal belongings unattended in the library.",
+                zh: "學生絕不應該將個人物品無人看管地留在圖書館內。"
+              }
+            ]
+          },
+          {
+            pos: "v.",
+            posLabel: "動詞",
+            chinese: "解釋、說明（原因）；佔（百分比或數量）",
+            examples: [
+              {
+                source: "學測歷屆",
+                sourceDetail: "學測圖表與閱讀測驗高頻",
+                en: "Online shopping now accounts for nearly 40 percent of the company's total sales.",
+                zh: "網路購物目前佔該公司總銷售額將近百分之四十。"
+              },
+              {
+                source: "高中課文",
+                sourceDetail: "科普課文語境",
+                en: "Scientists are still trying to account for the sudden disappearance of the ancient civilization.",
+                zh: "科學家仍在試圖解釋這個古文明突然消失的原因。"
+              },
+              {
+                source: "生活常用語",
+                sourceDetail: "日常詢問",
+                en: "How do you account for the missing money in the club's budget?",
+                zh: "你要怎麼解釋社團預算中短少的那筆錢？"
+              }
+            ]
+          }
+        ],
+        verbCollocations: [
+          {
+            pattern: "account for + 比例 / 原因",
+            meaning: "佔（…比例）；解釋（…的原因）",
+            en: "Renewable energy accounted for over half of the country's electricity last year.",
+            zh: "去年再生能源佔了該國一半以上的電力來源。"
+          },
+          {
+            pattern: "take ... into account (補充名詞搭配)",
+            meaning: "將…納入考量（與動詞用法常一起考）",
+            en: "When choosing a university major, you should take your own interests into account.",
+            zh: "選擇大學科系時，你應該把自己的興趣納入考量。"
+          }
+        ],
+        quiz: [
+          {
+            question: "Transportation ______ for about 25% of global greenhouse gas emissions each year.",
+            options: ["accounts", "appeals", "charges", "concerns"],
+            answer: 0,
+            explanation: "account for + 百分比，表示「佔…比例」，是學測閱讀與克漏字極常出現的搭配。"
+          },
+          {
+            question: "The witness gave a detailed ______ of the car accident to the police officer.",
+            options: ["approach", "account", "aspect", "conduct"],
+            answer: 1,
+            explanation: "give an account of... 意為「對…作出描述／報告」。"
+          },
+          {
+            question: "Heavy rain may account ______ the low attendance at today's outdoor concert.",
+            options: ["to", "with", "for", "of"],
+            answer: 2,
+            explanation: "account for 除了「佔比例」，也表示「解釋…的原因」。"
+          }
+        ]
+      },
+
+      approach: {
+        word: "approach",
+        phonetic: "/əˈprotʃ/",
+        level: "大考中心 Level 3",
+        posSummary: "n. 方法、途徑；接近 / v. 接近、靠近；著手處理",
+        meanings: [
+          {
+            pos: "n.",
+            posLabel: "名詞",
+            chinese: "方法、途徑；接近、來臨",
+            examples: [
+              {
+                source: "學測歷屆",
+                sourceDetail: "學測閱讀高頻搭配",
+                en: "Educators are adopting a more flexible approach to teaching English grammar.",
+                zh: "教育工作者正採取更有彈性的方法來教授英文文法。"
+              },
+              {
+                source: "高中課文",
+                sourceDetail: "自然與季節描寫",
+                en: "The approach of winter brought colder winds and shorter days to the mountain village.",
+                zh: "冬天的來臨為這座山村帶來更冷的風與更短的白晝。"
+              },
+              {
+                source: "生活常用語",
+                sourceDetail: "學習建議",
+                en: "If your current study method isn't working, try a different approach.",
+                zh: "如果你目前的讀書方法沒效，試試看不同的方式吧。"
+              }
+            ]
+          },
+          {
+            pos: "v.",
+            posLabel: "動詞",
+            chinese: "靠近、接近（時間或空間）；接洽、著手處理",
+            examples: [
+              {
+                source: "生活常用語",
+                sourceDetail: "考前日常",
+                en: "As the final exam approaches, the library gets crowded every evening.",
+                zh: "隨著期末考逼近，圖書館每天晚上都擠滿了人。"
+              },
+              {
+                source: "高中課文",
+                sourceDetail: "故事敘事課文",
+                en: "The hiker stayed calm and backed away slowly when a wild bear approached.",
+                zh: "當一隻野熊靠近時，那名登山客保持冷靜並緩慢後退。"
+              },
+              {
+                source: "學測歷屆",
+                sourceDetail: "學測情境句",
+                en: "We need to approach this problem calmly rather than jumping to conclusions.",
+                zh: "我們需要冷靜地處理這個問題，而不是急著下結論。"
+              }
+            ]
+          }
+        ],
+        verbCollocations: [
+          {
+            pattern: "approach + 受詞（直接加受詞，不加 to！）",
+            meaning: "接近某地／某時間；與某人接洽（考點：動詞不加 to，名詞才加 to）",
+            en: "The train is approaching Taipei Main Station. / You can approach your teacher for help.",
+            zh: "列車即將進站（台北車站）。／ 你可以找老師尋求協助。"
+          },
+          {
+            pattern: "an approach to + N / V-ing（名詞陷阱對比）",
+            meaning: "解決／處理…的方法（此處 to 為介繫詞，後接名詞或動名詞）",
+            en: "What is the best approach to memorizing new vocabulary?",
+            zh: "記憶新單字最好的方法是什麼？"
+          }
+        ],
+        quiz: [
+          {
+            question: "The new teacher has a very creative ______ to helping students understand difficult physics concepts.",
+            options: ["approach", "appeal", "charge", "concern"],
+            answer: 0,
+            explanation: "an approach to + V-ing 表示「做某事的方法／途徑」，注意後面常接介繫詞 to + V-ing。"
+          },
+          {
+            question: "As the GSAT exam is ______, many senior high school students are reviewing past papers.",
+            options: ["approaching", "accounting", "committing", "reflecting"],
+            answer: 0,
+            explanation: "時間接近用動詞 approach（注意不用加 to）。"
+          },
+          {
+            question: "When ______ the intersection, drivers should slow down and watch for pedestrians.",
+            options: ["approaching to", "approaching", "approach to", "approach"],
+            answer: 1,
+            explanation: "approach 當「靠近」的及物動詞時，後面直接接受詞，不可加 to；且分詞構句用主動 approaching。"
+          }
+        ]
+      },
+
+      charge: {
+        word: "charge",
+        phonetic: "/tʃɑrdʒ/",
+        level: "大考中心 Level 3",
+        posSummary: "n. 費用；掌管；指控；電量 / v. 收費；充電；控告；衝鋒",
+        meanings: [
+          {
+            pos: "n.",
+            posLabel: "名詞",
+            chinese: "費用、價錢；負責、掌管；指控；電量",
+            examples: [
+              {
+                source: "生活常用語",
+                sourceDetail: "日常消費",
+                en: "Admission to the city museum is free of charge for students with a valid ID.",
+                zh: "持有有效學生證的學生進入市立博物館可免費（免收費用）。"
+              },
+              {
+                source: "學測歷屆",
+                sourceDetail: "學測常見片語",
+                en: "Ms. Wang is in charge of organizing the school's annual English speech contest.",
+                zh: "王老師負責籌辦學校一年一度的英語演講比賽。"
+              },
+              {
+                source: "高中課文",
+                sourceDetail: "新聞與法治單元",
+                en: "The suspect was arrested on a charge of stealing confidential company data.",
+                zh: "該名嫌犯因涉嫌竊取公司機密資料的罪名而被逮捕。"
+              }
+            ]
+          },
+          {
+            pos: "v.",
+            posLabel: "動詞",
+            chinese: "索價、收費；充電；控告；向前衝",
+            examples: [
+              {
+                source: "生活常用語",
+                sourceDetail: "手機與日常",
+                en: "Don't forget to charge your phone before we leave for the trip tomorrow.",
+                zh: "明天出發去旅行前，別忘了幫手機充電。"
+              },
+              {
+                source: "學測歷屆",
+                sourceDetail: "學測詞彙語境",
+                en: "Some restaurants charge an extra 10 percent service fee on top of the meal price.",
+                zh: "有些餐廳會在餐點價格之外額外收取百分之十的服務費。"
+              },
+              {
+                source: "高中課文",
+                sourceDetail: "社會新聞課文",
+                en: "The driver was charged with careless driving after causing a minor accident.",
+                zh: "該名駕駛在引發一場小車禍後，被指控危險／粗心駕駛。"
+              }
+            ]
+          }
+        ],
+        verbCollocations: [
+          {
+            pattern: "charge + 人 + 金額 + for + 事物",
+            meaning: "因某事向某人收取…費用",
+            en: "The repair shop charged me 500 dollars for fixing the bicycle brake.",
+            zh: "這家維修店向我收取五百元來修理腳踏車煞車。"
+          },
+          {
+            pattern: "charge + 人 + with + 罪名",
+            meaning: "以…罪名控告／起訴某人（常以被動 be charged with 出現）",
+            en: "He was charged with trespassing on private property.",
+            zh: "他被控告非法闖入私人領地。"
+          }
+        ],
+        quiz: [
+          {
+            question: "The delivery service is completely free of ______ if your total order exceeds NT$1,000.",
+            options: ["charge", "account", "conduct", "aspect"],
+            answer: 0,
+            explanation: "free of charge 為固定片語，意為「免費」。"
+          },
+          {
+            question: "Who is in ______ of checking the attendance list for today's club meeting?",
+            options: ["demand", "charge", "appeal", "reflect"],
+            answer: 1,
+            explanation: "in charge of... 表示「負責、掌管某事」。"
+          },
+          {
+            question: "The hotel charged us an extra fee ______ using the swimming pool after checkout.",
+            options: ["with", "to", "for", "at"],
+            answer: 2,
+            explanation: "charge + sb + 費用 + for + 事由，介繫詞用 for；若是控告罪名才用 with。"
+          }
+        ]
+      },
+
+      commit: {
+        word: "commit",
+        phonetic: "/kəˈmɪt/",
+        level: "大考中心 Level 4",
+        posSummary: "v. 犯（罪／錯）；承諾；使致力於",
+        meanings: [
+          {
+            pos: "v.",
+            posLabel: "動詞",
+            chinese: "犯（罪行、錯誤）；承諾、投入、致力於",
+            examples: [
+              {
+                source: "高中課文",
+                sourceDetail: "法治與社會單元",
+                en: "Everyone must take responsibility if they commit a serious crime.",
+                zh: "任何人若犯下嚴重罪行，都必須承擔責任。"
+              },
+              {
+                source: "學測歷屆",
+                sourceDetail: "111年學測中譯英核心家族詞",
+                en: "If you decide to adopt a pet, you must commit yourself to caring for it for life.",
+                zh: "如果你決定領養寵物，就必須承諾終身照顧牠。（延伸自111學測中譯英 commitment 考點）"
+              },
+              {
+                source: "生活常用語",
+                sourceDetail: "自我期許與學習",
+                en: "She committed to practicing English listening for 20 minutes every morning.",
+                zh: "她承諾每天早上練習二十分鐘的英文聽力。"
+              }
+            ]
+          }
+        ],
+        verbCollocations: [
+          {
+            pattern: "commit + oneself + to + N / V-ing",
+            meaning: "致力於…、全心投入…（注意此處 to 為介繫詞，後接 V-ing！）",
+            en: "The company has committed itself to reducing carbon emissions by 2030.",
+            zh: "該公司已承諾致力於在 2030 年前減少碳排放。"
+          },
+          {
+            pattern: "be committed to + N / V-ing",
+            meaning: "對…忠誠／致力於…（學測超高頻片語）",
+            en: "Our school is committed to providing a safe and supportive learning environment.",
+            zh: "我們學校致力於提供一個安全且充滿支持的學習環境。"
+          },
+          {
+            pattern: "commit + a crime / a mistake / suicide",
+            meaning: "犯罪／犯錯／自殺（固定搭配動詞）",
+            en: "Never be afraid to admit when you commit a mistake.",
+            zh: "犯錯時不要害怕承認。"
+          }
+        ],
+        quiz: [
+          {
+            question: "Many volunteers are deeply ______ to protecting endangered sea turtles along the coast.",
+            options: ["committed", "charged", "appealed", "conducted"],
+            answer: 0,
+            explanation: "be committed to + V-ing 意為「致力於…」，to 為介繫詞，後方接動名詞 protecting。"
+          },
+          {
+            question: "The suspect denied having ______ the robbery at the convenience store.",
+            options: ["addressed", "committed", "reflected", "demanded"],
+            answer: 1,
+            explanation: "commit a crime / robbery 表示「犯罪／犯下搶案」。"
+          },
+          {
+            question: "To improve his math grade, Kevin committed himself ______ at least ten practice problems daily.",
+            options: ["to solve", "to solving", "for solving", "with solve"],
+            answer: 1,
+            explanation: "commit oneself to + V-ing 中的 to 是介繫詞，故選 to solving。"
+          }
+        ]
+      },
+
+      concern: {
+        word: "concern",
+        phonetic: "/kənˈsɝn/",
+        level: "大考中心 Level 3",
+        posSummary: "n. 關心、擔憂；重要的事 / v. 使擔心；與…有關",
+        meanings: [
+          {
+            pos: "n.",
+            posLabel: "名詞",
+            chinese: "憂慮、擔心；關心、關切；重要事務",
+            examples: [
+              {
+                source: "學測歷屆",
+                sourceDetail: "學測閱讀與翻譯常見句",
+                en: "Rising housing prices have become a major concern for young people in big cities.",
+                zh: "高漲的房價已成為大城市年輕人的一大憂慮。"
+              },
+              {
+                source: "高中課文",
+                sourceDetail: "環境保護課文",
+                en: "Experts expressed deep concern over the rapid melting of Arctic glaciers.",
+                zh: "專家對北極冰川快速融化表達深切憂慮。"
+              },
+              {
+                source: "生活常用語",
+                sourceDetail: "日常關懷",
+                en: "Thank you for your concern, but I'm feeling much better today.",
+                zh: "謝謝你的關心，我今天感覺好多了。"
+              }
+            ]
+          },
+          {
+            pos: "v.",
+            posLabel: "動詞",
+            chinese: "使擔憂、使操心；與…有關、涉及",
+            examples: [
+              {
+                source: "高中課文",
+                sourceDetail: "健康與生活單元",
+                en: "What concerns doctors most is that teenagers are getting less sleep than ever.",
+                zh: "最令醫生擔憂的是，青少年現在的睡眠時間比以往更少。"
+              },
+              {
+                source: "學測歷屆",
+                sourceDetail: "學測常見文法句型",
+                en: "The new regulation mainly concerns students who commute by bicycle.",
+                zh: "這項新規定主要與騎腳踏車通勤的學生有關。"
+              },
+              {
+                source: "生活常用語",
+                sourceDetail: "表達立場",
+                en: "As far as I'm concerned, teamwork is just as important as individual talent.",
+                zh: "就我而言，團隊合作和個人天賦一樣重要。"
+              }
+            ]
+          }
+        ],
+        verbCollocations: [
+          {
+            pattern: "be concerned about / over + 事物",
+            meaning: "對…感到擔憂（最常考搭配！）",
+            en: "Parents are often concerned about how much time their kids spend on smartphones.",
+            zh: "父母常常擔心孩子花在智慧型手機上的時間太多。"
+          },
+          {
+            pattern: "be concerned with + 事物",
+            meaning: "與…有關；關注…主題",
+            en: "This chapter is mainly concerned with the causes of World War I.",
+            zh: "這一章主要探討第一次世界大戰的起因。"
+          },
+          {
+            pattern: "concern oneself with + 事物",
+            meaning: "關心、涉入某事",
+            en: "Don't concern yourself with minor details right now; focus on the big picture.",
+            zh: "現在別為小細節操心，專注於大方向就好。"
+          }
+        ],
+        quiz: [
+          {
+            question: "Air quality in the industrial area has caused growing ______ among local residents.",
+            options: ["concern", "conduct", "approach", "appeal"],
+            answer: 0,
+            explanation: "cause growing concern 表示「引發越來越多的擔憂」。"
+          },
+          {
+            question: "As far as I'm ______, getting enough rest before the exam is more helpful than staying up late.",
+            options: ["concerned", "committed", "engaged", "charged"],
+            answer: 0,
+            explanation: "As far as I'm concerned 為固定慣用語，意為「就我而言」。"
+          },
+          {
+            question: "Many teachers are concerned ______ the decline in students' reading habits.",
+            options: ["at", "about", "to", "for"],
+            answer: 1,
+            explanation: "be concerned about... 表示「對…感到擔心／憂慮」。"
+          }
+        ]
+      },
+
+      conduct: {
+        word: "conduct",
+        phonetic: "v. /kənˈdʌkt/ ・ n. /ˈkɑndʌkt/",
+        level: "大考中心 Level 4",
+        posSummary: "v. 進行（研究/活動）；引導；傳導 / n. 行為、舉止",
+        meanings: [
+          {
+            pos: "v.",
+            posLabel: "動詞",
+            chinese: "進行、執行（實驗、調查、活動）；引導；指揮（樂團）",
+            examples: [
+              {
+                source: "學測歷屆",
+                sourceDetail: "107年學測詞彙題",
+                en: "The hospital conducted several studies to explore the relationship between high-fat diets and cancer.",
+                zh: "這間醫院進行了數項研究，以探討高脂肪飲食和癌症之間的關係。"
+              },
+              {
+                source: "學測歷屆",
+                sourceDetail: "115年學測中譯英考點",
+                en: "Teachers can conduct group activities based on students' interests and abilities.",
+                zh: "老師可以依據學生的興趣與能力來進行分組活動。"
+              },
+              {
+                source: "高中課文",
+                sourceDetail: "物理／科普課文",
+                en: "Copper and silver conduct electricity much better than plastic or wood.",
+                zh: "銅和銀的導電能力遠比塑膠或木頭好得多。"
+              }
+            ]
+          },
+          {
+            pos: "n.",
+            posLabel: "名詞（重音在第一音節）",
+            chinese: "行為、舉止、品行（不可數名詞）",
+            examples: [
+              {
+                source: "高中課文",
+                sourceDetail: "校園規範單元",
+                en: "Every participant is expected to follow the code of conduct during the international camp.",
+                zh: "每位參與者在國際營隊期間都必須遵守行為準則。"
+              },
+              {
+                source: "學測歷屆",
+                sourceDetail: "學測高頻名詞用法",
+                en: "The athlete was praised for his exemplary conduct both on and off the court.",
+                zh: "這位運動員因場上與場下的模範舉止而備受讚譽。"
+              },
+              {
+                source: "生活常用語",
+                sourceDetail: "日常評語",
+                en: "Her polite conduct at the dinner table left a great impression on her friend's parents.",
+                zh: "她在餐桌上彬彬有禮的舉止給朋友的父母留下了極佳的印象。"
+              }
+            ]
+          }
+        ],
+        verbCollocations: [
+          {
+            pattern: "conduct + a survey / research / an experiment / activities",
+            meaning: "進行調查／研究／實驗／活動（及物動詞直接加受詞，學測必背搭配）",
+            en: "Our biology class will conduct an experiment on plant growth next week.",
+            zh: "我們生物課下週將進行一項關於植物生長的實驗。"
+          },
+          {
+            pattern: "conduct oneself + 副詞",
+            meaning: "表現出某種舉止（較正式用法）",
+            en: "The students conducted themselves with dignity during the ceremony.",
+            zh: "學生們在典禮期間舉止得體、莊重。"
+          }
+        ],
+        quiz: [
+          {
+            question: "The university researchers ______ a long-term survey to find out how sleep affects memory.",
+            options: ["conducted", "appealed", "charged", "demanded"],
+            answer: 0,
+            explanation: "conduct a survey / study 意為「進行調查／研究」，為學測極高頻動詞搭配。"
+          },
+          {
+            question: "All employees are required to sign the company's code of ______ before starting work.",
+            options: ["account", "conduct", "aspect", "appeal"],
+            answer: 1,
+            explanation: "code of conduct 為常見名詞片語，意為「行為準則」。"
+          },
+          {
+            question: "Metal pots are used for cooking because metal can ______ heat quickly and evenly.",
+            options: ["commit", "concern", "conduct", "reflect"],
+            answer: 2,
+            explanation: "conduct heat 表示「導熱」，conduct 亦有傳導（熱、電）之意。"
+          }
+        ]
+      },
+
+      demand: {
+        word: "demand",
+        phonetic: "/dɪˈmænd/",
+        level: "大考中心 Level 3",
+        posSummary: "n. 需求；要求 / v. 強烈要求；需要",
+        meanings: [
+          {
+            pos: "n.",
+            posLabel: "名詞",
+            chinese: "需求（量）；強烈的要求",
+            examples: [
+              {
+                source: "學測歷屆",
+                sourceDetail: "學測經濟／生活閱讀語境",
+                en: "The growing demand for electric vehicles has encouraged many automakers to invest in battery technology.",
+                zh: "電動車日益增長的需求，促使許多車廠投資電池技術。"
+              },
+              {
+                source: "高中課文",
+                sourceDetail: "社會與勞動課文",
+                en: "The workers' union made a clear demand for safer working conditions.",
+                zh: "工會明確要求提供更安全的工作環境。"
+              },
+              {
+                source: "生活常用語",
+                sourceDetail: "日常購物",
+                en: "Fresh strawberries are always in high demand during the winter season.",
+                zh: "新鮮草莓在冬天總是供不應求（需求量很大）。"
+              }
+            ]
+          },
+          {
+            pos: "v.",
+            posLabel: "動詞",
+            chinese: "強烈要求、命令；需要（時間、精力等）",
+            examples: [
+              {
+                source: "學測歷屆",
+                sourceDetail: "學測文法常考（接 that 子句需用原形動詞）",
+                en: "The angry customers demanded that the store manager apologize for the poor service.",
+                zh: "憤怒的顧客要求店長為糟糕的服務道歉。（註：demand that + S + (should) + 原形 V）"
+              },
+              {
+                source: "高中課文",
+                sourceDetail: "職業與技能單元",
+                en: "Being a surgeon is a challenging career that demands extreme focus and patience.",
+                zh: "成為外科醫師是一份極具挑戰性的職業，需要高度的專注與耐心。"
+              },
+              {
+                source: "生活常用語",
+                sourceDetail: "日常溝通",
+                en: "He demanded an immediate explanation for why the meeting was canceled.",
+                zh: "他要求立刻解釋為什麼會議被取消了。"
+              }
+            ]
+          }
+        ],
+        verbCollocations: [
+          {
+            pattern: "demand + sth + from / of + sb",
+            meaning: "向某人要求某物",
+            en: "The coach demands total dedication from every player on the team.",
+            zh: "教練要求隊上每位球員全力以赴。"
+          },
+          {
+            pattern: "demand to + V",
+            meaning: "強烈要求去做某事",
+            en: "The passengers demanded to know why the flight had been delayed for three hours.",
+            zh: "乘客強烈要求知道班機為何延誤三個小時。"
+          }
+        ],
+        quiz: [
+          {
+            question: "Due to the hot weather, iced drinks are in high ______ across the island.",
+            options: ["demand", "conduct", "aspect", "account"],
+            answer: 0,
+            explanation: "in high demand 意為「需求量很大、非常搶手」。"
+          },
+          {
+            question: "The protesters demanded that the factory ______ dumping wastewater into the river immediately.",
+            options: ["stops", "stopped", "stop", "stopping"],
+            answer: 2,
+            explanation: "demand（要求）後接 that 子句時，子句動詞需使用假設語氣 (should) + 原形動詞，故選 stop。"
+          },
+          {
+            question: "This advanced course demands a lot of self-discipline ______ students.",
+            options: ["to", "from", "with", "at"],
+            answer: 1,
+            explanation: "demand sth from/of sb 表示「向某人要求某事」。"
+          }
+        ]
+      },
+
+      engage: {
+        word: "engage",
+        phonetic: "/ɪnˈɡedʒ/",
+        level: "大考中心 Level 4",
+        posSummary: "v. 參與、從事；吸引（注意力）；僱用；訂婚",
+        meanings: [
+          {
+            pos: "v.",
+            posLabel: "動詞",
+            chinese: "從事、參與；吸引（注意或興趣）；使訂婚",
+            examples: [
+              {
+                source: "學測歷屆",
+                sourceDetail: "學測閱讀與作文高頻",
+                en: "Students who actively engage in extracurricular activities often develop stronger leadership skills.",
+                zh: "積極參與課外活動的學生，通常能培養出更強的領導能力。"
+              },
+              {
+                source: "高中課文",
+                sourceDetail: "教育與科技單元",
+                en: "Interactive games are used in class to engage students' attention and make learning fun.",
+                zh: "課堂上使用互動遊戲來吸引學生的注意力，讓學習變得更有趣。"
+              },
+              {
+                source: "生活常用語",
+                sourceDetail: "日常喜訊",
+                en: "My cousin and her boyfriend just got engaged last weekend!",
+                zh: "我表姊和她男朋友上週末剛訂婚了！"
+              }
+            ]
+          }
+        ],
+        verbCollocations: [
+          {
+            pattern: "engage in + 活動 / 行為",
+            meaning: "從事、參與…（最常考搭配）",
+            en: "Seniors are encouraged to engage in regular physical exercise.",
+            zh: "鼓勵年長者從事規律的體能運動。"
+          },
+          {
+            pattern: "be engaged in + 事物",
+            meaning: "正忙於、專心從事於…",
+            en: "The scientists are currently engaged in developing a new vaccine.",
+            zh: "科學家們目前正忙於研發新疫苗。"
+          },
+          {
+            pattern: "be engaged to + 某人",
+            meaning: "與某人訂婚（介繫詞用 to，不是 with！）",
+            en: "She has been engaged to her high school sweetheart for a year.",
+            zh: "她和她的高中戀人已經訂婚一年了。"
+          }
+        ],
+        quiz: [
+          {
+            question: "The teacher used real-life stories to ______ the students in the discussion.",
+            options: ["engage", "charge", "commit", "account"],
+            answer: 0,
+            explanation: "engage sb in sth 表示「讓某人參與某事／吸引某人投入某事」。"
+          },
+          {
+            question: "Teenagers should be encouraged to engage ______ outdoor sports rather than staring at screens all day.",
+            options: ["on", "in", "to", "for"],
+            answer: 1,
+            explanation: "engage in + 活動，介繫詞固定用 in。"
+          },
+          {
+            question: "After dating for five years, David is finally engaged ______ his college classmate Emily.",
+            options: ["with", "in", "to", "by"],
+            answer: 2,
+            explanation: "be engaged to sb 表示「與某人訂婚」，介繫詞必用 to。"
+          }
+        ]
+      },
+
+      reflect: {
+        word: "reflect",
+        phonetic: "/rɪˈflɛkt/",
+        level: "大考中心 Level 3",
+        posSummary: "v. 反映；反射；深思、反省",
+        meanings: [
+          {
+            pos: "v.",
+            posLabel: "動詞",
+            chinese: "反映、顯示；反射（光線、影像）；深思、反省",
+            examples: [
+              {
+                source: "學測歷屆",
+                sourceDetail: "學測閱讀測驗高頻動詞",
+                en: "The architecture of a city often reflects its unique history and cultural values.",
+                zh: "一座城市的建築往往反映了它獨特的歷史與文化價值。"
+              },
+              {
+                source: "高中課文",
+                sourceDetail: "自然與光學課文",
+                en: "White surfaces reflect most of the sunlight, helping keep buildings cooler in summer.",
+                zh: "白色表面會反射大部分的陽光，有助於讓建築物在夏天保持涼爽。"
+              },
+              {
+                source: "生活常用語",
+                sourceDetail: "自我成長",
+                en: "Before making a big decision, take some quiet time to reflect on what you truly want.",
+                zh: "在做重大決定之前，花點安靜的時間深思自己真正想要什麼。"
+              }
+            ]
+          }
+        ],
+        verbCollocations: [
+          {
+            pattern: "reflect on / upon + 事物",
+            meaning: "仔細思考、反省某事",
+            en: "After the game, the players reflected on the mistakes they had made.",
+            zh: "比賽結束後，球員們反省了自己犯下的失誤。"
+          },
+          {
+            pattern: "be reflected in + 事物",
+            meaning: "被反映在…之中；倒映在…之中",
+            en: "His love for nature is clearly reflected in his landscape paintings.",
+            zh: "他對大自然的熱愛清楚地反映在他的風景畫中。"
+          }
+        ],
+        quiz: [
+          {
+            question: "A person's choice of words often ______ their attitude toward the people around them.",
+            options: ["reflects", "appeals", "charges", "commits"],
+            answer: 0,
+            explanation: "reflect 表示「反映、顯現出」。"
+          },
+          {
+            question: "Writing a journal is a great way to reflect ______ your daily experiences and personal growth.",
+            options: ["for", "on", "with", "at"],
+            answer: 1,
+            explanation: "reflect on/upon 表示「深思、回顧、反省」。"
+          },
+          {
+            question: "The calm lake ______ the snow-capped mountains like a giant mirror.",
+            options: ["reflected", "conducted", "demanded", "addressed"],
+            answer: 0,
+            explanation: "reflect 此處意為「倒映、反射」。"
+          }
+        ]
+      },
+
+      aspect: {
+        word: "aspect",
+        phonetic: "/ˈæspɛkt/",
+        level: "大考中心 Level 4",
+        posSummary: "n. 方面、層面；外觀、面貌（純名詞）",
+        meanings: [
+          {
+            pos: "n.",
+            posLabel: "名詞",
+            chinese: "方面、層面；外觀、神態",
+            examples: [
+              {
+                source: "學測歷屆",
+                sourceDetail: "學測閱讀與作文高頻",
+                en: "Smartphones have transformed almost every aspect of modern daily life, from shopping to learning.",
+                zh: "智慧型手機改變了現代日常生活的幾乎每一個層面，從購物到學習皆然。"
+              },
+              {
+                source: "高中課文",
+                sourceDetail: "跨文化理解課文",
+                en: "Food is an essential aspect of a country's cultural identity.",
+                zh: "食物是一個國家文化認同中不可或缺的面向。"
+              },
+              {
+                source: "生活常用語",
+                sourceDetail: "討論問題",
+                en: "Which aspect of the new school schedule do you like the most?",
+                zh: "新的學校作息表中，你最喜歡哪一個部分（層面）？"
+              }
+            ]
+          }
+        ],
+        verbCollocations: [],
+        quiz: [
+          {
+            question: "Before buying a laptop, you should consider every ______, including battery life, weight, and price.",
+            options: ["aspect", "appeal", "conduct", "charge"],
+            answer: 0,
+            explanation: "every aspect 表示「每一個面向／層面」。"
+          },
+          {
+            question: "The most challenging ______ of learning a new language is practicing speaking with confidence.",
+            options: ["account", "aspect", "demand", "concern"],
+            answer: 1,
+            explanation: "the most challenging aspect of... 意為「…最具挑戰性的一面」。"
+          },
+          {
+            question: "Artificial intelligence is expected to influence many ______ of healthcare in the coming decades.",
+            options: ["aspects", "appeals", "conducts", "charges"],
+            answer: 0,
+            explanation: "many aspects of... 意為「…的許多層面」。"
+          }
+        ]
+      }
+    };
+
+    // =========================================================================
+    // 2. 狀態管理 (State)
+    // =========================================================================
+    const state = {
+      currentWord: "appeal",
+      quizAnswers: {},
+      quizSubmitted: false,
+      completedWords: {},
+      extendedLoaded: false,
+      extendedCount: 0,
+      geminiKey: "",
+      aiCache: {}
+    };
+    const EXTENDED_DB = {};
+    const EXTENDED_KEYS = [];
+
+    try {
+      state.geminiKey = localStorage.getItem("gsat_gemini_key_v1") || "";
+      const cachedAi = localStorage.getItem("gsat_ai_cache_v1");
+      if (cachedAi) state.aiCache = JSON.parse(cachedAi);
+    } catch (e) {}
+
+    try {
+      const saved = localStorage.getItem("gsat_vocab_progress_v1");
+      if (saved) state.completedWords = JSON.parse(saved);
+    } catch (e) {
+      // Ignore storage restrictions
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem("gsat_vocab_progress_v1", JSON.stringify(state.completedWords));
+      } catch (e) {
+        // Ignore storage restrictions
+      }
+      updateProgressBadge();
+    }
+
+    // =========================================================================
+    // 3. DOM 參照與工具函式
+    // =========================================================================
+    const wordInput = document.getElementById("wordInput");
+    const clearInputBtn = document.getElementById("clearInputBtn");
+    const searchForm = document.getElementById("searchForm");
+    const autocompleteList = document.getElementById("autocompleteList");
+    const quickChips = document.getElementById("quickChips");
+    const resultContainer = document.getElementById("resultContainer");
+    const inlineAlert = document.getElementById("inlineAlert");
+    const openBankBtn = document.getElementById("openBankBtn");
+    const closeBankBtn = document.getElementById("closeBankBtn");
+    const bankModal = document.getElementById("bankModal");
+    const bankGrid = document.getElementById("bankGrid");
+    const progressBadge = document.getElementById("progressBadge");
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function highlightWordInSentence(sentence, targetWord) {
+      const safe = escapeHtml(sentence);
+      if (!targetWord) return safe;
+      const root = targetWord.replace(/(e|ing|ed|s)$/i, "");
+      const pattern = new RegExp(`\\b(${targetWord}[a-z]*|${root}[a-z]*)\\b`, "gi");
+      return safe.replace(pattern, '<span class="word-highlight">$1</span>');
+    }
+
+    function speakText(text) {
+      try {
+        if (!("speechSynthesis" in window)) {
+          showAlert("您的瀏覽器目前不支援語音朗讀功能。", "warning");
+          return;
+        }
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = "en-US";
+        utter.rate = 0.95;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {
+        showAlert("無法啟動語音朗讀，請稍後再試。", "warning");
+      }
+    }
+
+    function showAlert(message, type = "info") {
+      const styles = {
+        info: "bg-indigo-50 border-indigo-200 text-indigo-800",
+        warning: "bg-amber-50 border-amber-200 text-amber-800",
+        error: "bg-rose-50 border-rose-200 text-rose-800"
+      };
+      const iconName = type === "error" ? "alert-circle" : type === "warning" ? "alert-triangle" : "info";
+      inlineAlert.className = `rounded-xl border px-4 py-3 text-sm flex items-start gap-2.5 ${styles[type] || styles.info}`;
+      inlineAlert.innerHTML = `<i data-lucide="${iconName}" class="w-4 h-4 mt-0.5 shrink-0"></i><span>${escapeHtml(message)}</span>`;
+      inlineAlert.classList.remove("hidden");
+      lucide.createIcons();
+    }
+
+    function hideAlert() {
+      inlineAlert.classList.add("hidden");
+      inlineAlert.innerHTML = "";
+    }
+
+    function getSourceBadgeStyle(source) {
+      if (source === "學測歷屆") return "bg-rose-50 text-rose-700 border-rose-200";
+      if (source === "高中課文") return "bg-amber-50 text-amber-700 border-amber-200";
+      return "bg-emerald-50 text-emerald-700 border-emerald-200";
+    }
+
+    function updateProgressBadge() {
+      const total = Object.keys(VOCAB_DB).length;
+      const done = Object.keys(state.completedWords).filter(w => VOCAB_DB[w]).length;
+      progressBadge.textContent = `${done}/${total}`;
+    }
+
+    // =========================================================================
+    // 4. 渲染快速標籤與字庫彈窗
+    // =========================================================================
+    function renderQuickChips() {
+      const words = Object.keys(VOCAB_DB);
+      quickChips.innerHTML = words.map(w => {
+        const isActive = state.currentWord === w;
+        const isDone = Boolean(state.completedWords[w]);
+        return `
+          <button
+            type="button"
+            data-word="${w}"
+            class="quick-chip px-3 py-1 rounded-full text-xs font-medium border transition shrink-0 flex items-center gap-1 ${
+              isActive
+                ? "bg-indigo-600 text-white border-indigo-600 shadow-xs"
+                : "bg-slate-50 hover:bg-indigo-50 text-slate-700 border-slate-200 hover:border-indigo-300"
+            }"
+          >
+            <span>${w}</span>
+            ${isDone ? `<i data-lucide="check-circle-2" class="w-3 h-3 ${isActive ? "text-indigo-200" : "text-emerald-600"}"></i>` : ""}
+          </button>
+        `;
+      }).join("");
+      lucide.createIcons();
+    }
+
+    function renderBankModal() {
+      const words = Object.keys(VOCAB_DB);
+      bankGrid.innerHTML = words.map(w => {
+        const item = VOCAB_DB[w];
+        const record = state.completedWords[w];
+        return `
+          <button
+            type="button"
+            data-bank-word="${w}"
+            class="text-left p-3.5 rounded-xl border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/40 transition flex flex-col gap-1"
+          >
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-slate-900 text-base">${item.word}</span>
+              ${
+                record
+                  ? `<span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">測驗 ${record.score}/${record.total}</span>`
+                  : `<span class="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">未測驗</span>`
+              }
+            </div>
+            <span class="text-xs text-slate-500">${item.level}</span>
+            <p class="text-xs text-slate-700 line-clamp-1">${item.posSummary}</p>
+          </button>
+        `;
+      }).join("");
+    }
+
+    // =========================================================================
+    // 5. 渲染內建單字完整頁面
+    // =========================================================================
+    function renderBuiltInWord(data) {
+      const hasVerb = data.meanings.some(m => m.pos.toLowerCase().startsWith("v"));
+      const optionLabels = ["A", "B", "C", "D"];
+
+      // Meanings & 3 Examples per Meaning
+      const meaningsHtml = data.meanings.map((m, mIdx) => {
+        const examplesHtml = m.examples.map((ex, exIdx) => `
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold text-slate-400">#${exIdx + 1}</span>
+                <span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold border ${getSourceBadgeStyle(ex.source)}">
+                  ${escapeHtml(ex.source)}
+                </span>
+                <span class="text-xs text-slate-500">${escapeHtml(ex.sourceDetail)}</span>
+              </div>
+              <button
+                type="button"
+                data-speak="${escapeHtml(ex.en)}"
+                class="speak-btn inline-flex items-center gap-1 text-xs font-medium text-indigo-600 hover:text-indigo-800 bg-white px-2 py-1 rounded-lg border border-slate-200 hover:border-indigo-300 transition"
+              >
+                <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+                <span>朗讀</span>
+              </button>
+            </div>
+            <p class="text-sm sm:text-base text-slate-900 leading-relaxed">${highlightWordInSentence(ex.en, data.word)}</p>
+            <p class="text-xs sm:text-sm text-slate-600">${escapeHtml(ex.zh)}</p>
+          </div>
+        `).join("");
+
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center gap-2.5 pb-3 border-b border-slate-100">
+              <span class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-sm font-bold">${escapeHtml(m.pos)}</span>
+              <span class="text-xs font-medium text-slate-500">${escapeHtml(m.posLabel)}</span>
+              <h3 class="text-base sm:text-lg font-bold text-slate-900">${escapeHtml(m.chinese)}</h3>
+            </div>
+            <div class="space-y-3">
+              ${examplesHtml}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      // Verb Collocations Section (Only shown when word has verb POS)
+      let verbSectionHtml = "";
+      if (hasVerb && data.verbCollocations && data.verbCollocations.length > 0) {
+        const collocationsHtml = data.verbCollocations.map(col => `
+          <div class="p-4 rounded-xl bg-violet-50/60 border border-violet-200 space-y-1.5">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-bold text-violet-900 text-sm sm:text-base">${escapeHtml(col.pattern)}</span>
+                <span class="text-xs sm:text-sm font-semibold text-violet-700 bg-white px-2 py-0.5 rounded-md border border-violet-200">${escapeHtml(col.meaning)}</span>
+              </div>
+              <button
+                type="button"
+                data-speak="${escapeHtml(col.en)}"
+                class="speak-btn inline-flex items-center gap-1 text-xs font-medium text-violet-700 hover:text-violet-900 bg-white px-2 py-1 rounded-lg border border-violet-200 transition"
+              >
+                <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+                <span>朗讀</span>
+              </button>
+            </div>
+            <p class="text-sm text-slate-900 leading-relaxed">${highlightWordInSentence(col.en, data.word)}</p>
+            <p class="text-xs sm:text-sm text-slate-600">${escapeHtml(col.zh)}</p>
+          </div>
+        `).join("");
+
+        verbSectionHtml = `
+          <section class="bg-white rounded-2xl border border-violet-200 p-5 shadow-sm space-y-4">
+            <div class="flex items-center gap-2.5 pb-3 border-b border-violet-100">
+              <div class="w-8 h-8 rounded-lg bg-violet-100 text-violet-700 flex items-center justify-center shrink-0">
+                <i data-lucide="link" class="w-4 h-4"></i>
+              </div>
+              <div>
+                <h2 class="text-base sm:text-lg font-bold text-slate-900">動詞搭配介繫詞與片語</h2>
+                <p class="text-xs text-slate-500">學測克漏字與翻譯最常考的介繫詞結構</p>
+              </div>
+            </div>
+            <div class="space-y-3">
+              ${collocationsHtml}
+            </div>
+          </section>
+        `;
+      }
+
+      // 3-Question Quiz Section
+      const quizHtml = data.quiz.map((q, qIdx) => {
+        const selected = state.quizAnswers[qIdx];
+        const isSubmitted = state.quizSubmitted;
+        const isCorrect = isSubmitted && selected === q.answer;
+        const isWrong = isSubmitted && selected !== q.answer;
+
+        const optionsHtml = q.options.map((opt, oIdx) => {
+          const isChosen = selected === oIdx;
+          const isRightAnswer = q.answer === oIdx;
+          let btnStyle = "border-slate-200 bg-white text-slate-800";
+
+          if (!isSubmitted && isChosen) {
+            btnStyle = "border-indigo-600 bg-indigo-50 text-indigo-900 ring-1 ring-indigo-600";
+          } else if (isSubmitted) {
+            if (isRightAnswer) {
+              btnStyle = "border-emerald-500 bg-emerald-50 text-emerald-900 font-semibold";
+            } else if (isChosen && !isRightAnswer) {
+              btnStyle = "border-rose-500 bg-rose-50 text-rose-900";
+            } else {
+              btnStyle = "border-slate-200 bg-slate-50 text-slate-400";
+            }
+          }
+
+          return `
+            <button
+              type="button"
+              data-quiz-q="${qIdx}"
+              data-quiz-opt="${oIdx}"
+              ${isSubmitted ? "disabled" : ""}
+              class="quiz-option w-full text-left px-3.5 py-2.5 rounded-xl border text-sm flex items-center justify-between gap-2 ${btnStyle}"
+            >
+              <span><strong class="mr-2">(${optionLabels[oIdx]})</strong>${escapeHtml(opt)}</span>
+              ${isSubmitted && isRightAnswer ? '<i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0"></i>' : ""}
+              ${isSubmitted && isChosen && !isRightAnswer ? '<i data-lucide="x-circle" class="w-4 h-4 text-rose-600 shrink-0"></i>' : ""}
+            </button>
+          `;
+        }).join("");
+
+        let feedbackHtml = "";
+        if (isSubmitted) {
+          feedbackHtml = `
+            <div class="mt-3 p-3 rounded-xl text-xs sm:text-sm border ${isCorrect ? "bg-emerald-50 border-emerald-200 text-emerald-900" : "bg-rose-50 border-rose-200 text-rose-900"}">
+              <div class="font-bold flex items-center gap-1.5 mb-1">
+                <i data-lucide="${isCorrect ? "check-circle" : "x-circle"}" class="w-4 h-4"></i>
+                <span>${isCorrect ? "答對了！" : `答錯了（正確答案：(${optionLabels[q.answer]}) ${escapeHtml(q.options[q.answer])}）`}</span>
+              </div>
+              <p class="text-slate-700 leading-relaxed">${escapeHtml(q.explanation)}</p>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/60 space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <p class="text-sm sm:text-base font-medium text-slate-900 leading-relaxed">
+                <span class="inline-block font-bold text-indigo-600 mr-1.5">Q${qIdx + 1}.</span>${escapeHtml(q.question)}
+              </p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              ${optionsHtml}
+            </div>
+            ${feedbackHtml}
+          </div>
+        `;
+      }).join("");
+
+      let quizScoreSummary = "";
+      if (state.quizSubmitted) {
+        const correctCount = data.quiz.reduce((acc, q, idx) => acc + (state.quizAnswers[idx] === q.answer ? 1 : 0), 0);
+        const badgeColor = correctCount === 3
+          ? "bg-emerald-100 text-emerald-800 border-emerald-300"
+          : correctCount >= 2
+          ? "bg-indigo-100 text-indigo-800 border-indigo-300"
+          : "bg-amber-100 text-amber-800 border-amber-300";
+        quizScoreSummary = `
+          <div class="px-3.5 py-2 rounded-xl border text-sm font-bold ${badgeColor}">
+            測驗結果：${correctCount} / ${data.quiz.length} 題答對 ${correctCount === 3 ? "🎉" : ""}
+          </div>
+        `;
+      }
+
+      resultContainer.innerHTML = `
+        <!-- Headword Card -->
+        <section class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+          <div class="flex flex-wrap items-start justify-between gap-4">
+            <div class="space-y-1.5">
+              <div class="flex items-center gap-3 flex-wrap">
+                <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">${escapeHtml(data.word)}</h2>
+                <span class="text-sm sm:text-base text-slate-500 font-mono">${escapeHtml(data.phonetic)}</span>
+                <button
+                  type="button"
+                  data-speak="${escapeHtml(data.word)}"
+                  class="speak-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs sm:text-sm font-semibold transition"
+                >
+                  <i data-lucide="volume-2" class="w-4 h-4"></i>
+                  <span>發音</span>
+                </button>
+              </div>
+              <p class="text-sm text-slate-600">${escapeHtml(data.posSummary)}</p>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-semibold border border-slate-200">
+              ${escapeHtml(data.level)}
+            </span>
+          </div>
+        </section>
+
+        <!-- Meanings & Examples -->
+        <section class="space-y-4">
+          <div class="flex items-center justify-between px-1">
+            <h2 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="layers" class="w-5 h-5 text-indigo-600"></i>
+              <span>所有詞性、中文意思與例句（每組 3 句）</span>
+            </h2>
+          </div>
+          ${meaningsHtml}
+        </section>
+
+        <!-- Verb Collocations (if applicable) -->
+        ${verbSectionHtml}
+
+        <!-- 3-Question Quiz -->
+        <section class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                <i data-lucide="clipboard-check" class="w-4 h-4"></i>
+              </div>
+              <div>
+                <h2 class="text-base sm:text-lg font-bold text-slate-900">隨堂三題選擇題測驗</h2>
+                <p class="text-xs text-slate-500">作答完畢後按「送出答案」，立即顯示對錯與詳解</p>
+              </div>
+            </div>
+            ${quizScoreSummary}
+          </div>
+
+          <div class="space-y-4">
+            ${quizHtml}
+          </div>
+
+          <div class="pt-2 flex flex-wrap items-center justify-end gap-3">
+            ${
+              state.quizSubmitted
+                ? `<button id="resetQuizBtn" type="button" class="px-5 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-sm transition flex items-center gap-2">
+                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                    <span>重新測驗</span>
+                  </button>`
+                : `<button id="submitQuizBtn" type="button" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm transition flex items-center gap-2">
+                    <i data-lucide="send" class="w-4 h-4"></i>
+                    <span>送出答案</span>
+                  </button>`
+            }
+          </div>
+        </section>
+      `;
+
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 6. 線上英英字典補充查詢（非內建字庫的單字）
+    // =========================================================================
+    async function fetchOnlineFallback(word) {
+      resultContainer.innerHTML = `
+        <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center space-y-3">
+          <div class="inline-block w-7 h-7 border-3 border-indigo-600 border-t-transparent rounded-full animate-spin"></div>
+          <p class="text-sm text-slate-600">「${escapeHtml(word)}」不在第一版內建 12 字庫中，正在連線線上英英字典查詢…</p>
+        </div>
+      `;
+
+      try {
+        const res = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(word)}`);
+        if (!res.ok) throw new Error("Not found");
+        const json = await res.json();
+        const entry = json[0];
+        const phonetic = entry.phonetic || (entry.phonetics && entry.phonetics.find(p => p.text)?.text) || "";
+
+        showAlert(
+          `「${entry.word}」目前尚未收錄於第一版「學測精選 12 字庫」中，以下為線上英英字典補充資料（暫無中文翻譯與學測三題測驗）。若測試方向符合需求，後續版本可持續擴充完整中文字庫！`,
+          "warning"
+        );
+
+        const meaningsHtml = (entry.meanings || []).map(m => {
+          const defsHtml = (m.definitions || []).slice(0, 3).map((d, i) => `
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+              <p class="text-sm font-medium text-slate-900"><span class="text-slate-400 mr-1.5">#${i + 1}</span>${escapeHtml(d.definition)}</p>
+              ${d.example ? `<p class="text-xs sm:text-sm text-indigo-700 italic">"${escapeHtml(d.example)}"</p>` : ""}
+            </div>
+          `).join("");
+
+          return `
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+              <span class="inline-block px-2.5 py-1 rounded-lg bg-slate-700 text-white text-xs font-bold">${escapeHtml(m.partOfSpeech)}</span>
+              <div class="space-y-2.5">${defsHtml}</div>
+            </div>
+          `;
+        }).join("");
+
+        resultContainer.innerHTML = `
+          <section class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+            <div class="flex items-center gap-3 flex-wrap">
+              <h2 class="text-3xl font-extrabold text-slate-900">${escapeHtml(entry.word)}</h2>
+              ${phonetic ? `<span class="text-sm text-slate-500 font-mono">${escapeHtml(phonetic)}</span>` : ""}
+              <button
+                type="button"
+                data-speak="${escapeHtml(entry.word)}"
+                class="speak-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition"
+              >
+                <i data-lucide="volume-2" class="w-4 h-4"></i>
+                <span>發音</span>
+              </button>
+            </div>
+          </section>
+          <section class="space-y-4">${meaningsHtml}</section>
+        `;
+        lucide.createIcons();
+      } catch (err) {
+        showAlert(`找不到單字「${word}」，請確認拼字是否正確，或點選上方「快速測試」單字體驗完整學測複習功能。`, "error");
+        resultContainer.innerHTML = "";
+      }
+    }
+
+    // =========================================================================
+    // 7. 查詢流程與事件綁定
+    // =========================================================================
+    function lookupWord(rawWord) {
+      const cleaned = rawWord.trim().toLowerCase();
+      if (!cleaned) {
+        showAlert("請先輸入一個英文單字再按查詢。", "warning");
+        return;
+      }
+
+      hideAlert();
+      autocompleteList.classList.add("hidden");
+      wordInput.value = cleaned;
+      clearInputBtn.classList.toggle("hidden", !cleaned);
+
+      state.currentWord = cleaned;
+      state.quizAnswers = {};
+      state.quizSubmitted = false;
+      renderQuickChips();
+
+      if (VOCAB_DB[cleaned]) {
+        renderBuiltInWord(VOCAB_DB[cleaned]);
+      } else {
+        fetchOnlineFallback(cleaned);
+      }
+    }
+
+    searchForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      lookupWord(wordInput.value);
+    });
+
+    wordInput.addEventListener("input", () => {
+      const val = wordInput.value.trim().toLowerCase();
+      clearInputBtn.classList.toggle("hidden", !wordInput.value);
+
+      if (!val) {
+        autocompleteList.classList.add("hidden");
+        return;
+      }
+
+      const matches = Object.keys(VOCAB_DB).filter(w => w.startsWith(val) || w.includes(val));
+      if (matches.length === 0) {
+        autocompleteList.classList.add("hidden");
+        return;
+      }
+
+      autocompleteList.innerHTML = matches.map(w => `
+        <button
+          type="button"
+          data-suggest="${w}"
+          class="w-full text-left px-4 py-2.5 hover:bg-indigo-50 flex items-center justify-between gap-2 text-sm"
+        >
+          <span class="font-semibold text-slate-900">${w}</span>
+          <span class="text-xs text-slate-500 truncate">${escapeHtml(VOCAB_DB[w].posSummary)}</span>
+        </button>
+      `).join("");
+      autocompleteList.classList.remove("hidden");
+    });
+
+    clearInputBtn.addEventListener("click", () => {
+      wordInput.value = "";
+      clearInputBtn.classList.add("hidden");
+      autocompleteList.classList.add("hidden");
+      wordInput.focus();
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!searchForm.contains(e.target)) {
+        autocompleteList.classList.add("hidden");
+      }
+    });
+
+    autocompleteList.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-suggest]");
+      if (btn) {
+        lookupWord(btn.dataset.suggest);
+      }
+    });
+
+    quickChips.addEventListener("click", (e) => {
+      const chip = e.target.closest("[data-word]");
+      if (chip) {
+        lookupWord(chip.dataset.word);
+      }
+    });
+
+    // Event delegation for resultContainer (Speak, Quiz options, Submit, Reset)
+    resultContainer.addEventListener("click", (e) => {
+      const speakBtn = e.target.closest("[data-speak]");
+      if (speakBtn) {
+        speakText(speakBtn.dataset.speak);
+        return;
+      }
+
+      const quizOpt = e.target.closest("[data-quiz-q]");
+      if (quizOpt && !state.quizSubmitted) {
+        const qIdx = Number(quizOpt.dataset.quizQ);
+        const oIdx = Number(quizOpt.dataset.quizOpt);
+        state.quizAnswers[qIdx] = oIdx;
+        renderBuiltInWord(VOCAB_DB[state.currentWord]);
+        return;
+      }
+
+      if (e.target.closest("#submitQuizBtn")) {
+        const data = VOCAB_DB[state.currentWord];
+        if (!data) return;
+        const answeredCount = Object.keys(state.quizAnswers).length;
+        if (answeredCount < data.quiz.length) {
+          showAlert(`還有 ${data.quiz.length - answeredCount} 題尚未作答，請完成全部 3 題後再送出！`, "warning");
+          return;
+        }
+        hideAlert();
+        state.quizSubmitted = true;
+        const score = data.quiz.reduce((acc, q, idx) => acc + (state.quizAnswers[idx] === q.answer ? 1 : 0), 0);
+        state.completedWords[state.currentWord] = { score, total: data.quiz.length };
+        saveProgress();
+        renderQuickChips();
+        renderBuiltInWord(data);
+        return;
+      }
+
+      if (e.target.closest("#resetQuizBtn")) {
+        state.quizAnswers = {};
+        state.quizSubmitted = false;
+        hideAlert();
+        renderBuiltInWord(VOCAB_DB[state.currentWord]);
+      }
+    });
+
+    // Modal controls
+    openBankBtn.addEventListener("click", () => {
+      renderBankModal();
+      bankModal.classList.remove("hidden");
+    });
+
+    closeBankBtn.addEventListener("click", () => {
+      bankModal.classList.add("hidden");
+    });
+
+    bankModal.addEventListener("click", (e) => {
+      if (e.target === bankModal) {
+        bankModal.classList.add("hidden");
+        return;
+      }
+      const btn = e.target.closest("[data-bank-word]");
+      if (btn) {
+        bankModal.classList.add("hidden");
+        lookupWord(btn.dataset.bankWord);
+      }
+    });
+
+    // =========================================================================
+    // 8. 載入台灣高中英文參考詞彙表 (5,800+ 詞條) 與 AI 擴充功能
+    // =========================================================================
+    const wordlistStatus = document.getElementById("wordlistStatus");
+    const openAiSettingsBtn = document.getElementById("openAiSettingsBtn");
+    const closeAiBtn = document.getElementById("closeAiBtn");
+    const aiModal = document.getElementById("aiModal");
+    const geminiKeyInput = document.getElementById("geminiKeyInput");
+    const saveAiKeyBtn = document.getElementById("saveAiKeyBtn");
+    const clearAiKeyBtn = document.getElementById("clearAiKeyBtn");
+    const aiStatusDot = document.getElementById("aiStatusDot");
+
+    function updateAiStatusDot() {
+      if (state.geminiKey) {
+        aiStatusDot.className = "w-2 h-2 rounded-full bg-emerald-500";
+      } else {
+        aiStatusDot.className = "w-2 h-2 rounded-full bg-slate-400";
+      }
+    }
+
+    openAiSettingsBtn.addEventListener("click", () => {
+      geminiKeyInput.value = state.geminiKey;
+      aiModal.classList.remove("hidden");
+    });
+    closeAiBtn.addEventListener("click", () => aiModal.classList.add("hidden"));
+    aiModal.addEventListener("click", (e) => {
+      if (e.target === aiModal) aiModal.classList.add("hidden");
+    });
+    saveAiKeyBtn.addEventListener("click", () => {
+      state.geminiKey = geminiKeyInput.value.trim();
+      try { localStorage.setItem("gsat_gemini_key_v1", state.geminiKey); } catch (e) {}
+      updateAiStatusDot();
+      aiModal.classList.add("hidden");
+      showAlert(state.geminiKey ? "已儲存 Gemini API Key！查詢任意單字時將自動生成完整學測解析。" : "已清除 API Key。", "info");
+      if (state.currentWord && !VOCAB_DB[state.currentWord]) {
+        lookupWord(state.currentWord);
+      }
+    });
+    clearAiKeyBtn.addEventListener("click", () => {
+      geminiKeyInput.value = "";
+      state.geminiKey = "";
+      try { localStorage.removeItem("gsat_gemini_key_v1"); } catch (e) {}
+      updateAiStatusDot();
+      aiModal.classList.add("hidden");
+      showAlert("已清除 Gemini API Key。", "info");
+    });
+
+    async function loadTaiwanWordlist() {
+      const url = "https://cdn.jsdelivr.net/gh/mahavivo/english-wordlists@master/%E5%8F%B0%E7%81%A3%E9%AB%98%E4%B8%AD%E8%8B%B1%E6%96%87%E5%8F%83%E8%80%83%E8%A9%9E%E5%BD%99%E8%A1%A8.txt";
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error("Fetch failed");
+        const text = await res.text();
+        const lines = text.split(/\r?\n/);
+        const lineRegex = /^\*?([a-zA-Z][a-zA-Z\-'\/() ]{0,35}?)\s+((?:n\.|v\.|adj\.|adv\.|prep\.|conj\.|pron\.|aux\.|interj\.|[nv]\/[nv]).*)$/i;
+        for (const rawLine of lines) {
+          const line = rawLine.trim();
+          if (!line || line.length < 4) continue;
+          const m = line.match(lineRegex);
+          if (!m) continue;
+          const rawWord = m[1].replace(/\(.*?\)/g, "").split("/")[0].trim().toLowerCase();
+          const rest = m[2].trim();
+          if (!rawWord || rawWord.length < 2 || !/^[a-z\-]+$/.test(rawWord)) continue;
+          if (!EXTENDED_DB[rawWord]) {
+            EXTENDED_DB[rawWord] = { word: rawWord, entries: [] };
+            EXTENDED_KEYS.push(rawWord);
+          }
+          EXTENDED_DB[rawWord].entries.push(rest);
+        }
+        state.extendedLoaded = true;
+        state.extendedCount = EXTENDED_KEYS.length;
+        wordlistStatus.innerHTML = `<i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-600"></i><span>已連線載入台灣高中參考詞彙庫：<strong>${state.extendedCount.toLocaleString()}</strong> 個單字（＋線上字典與 AI 無限擴充）</span>`;
+        lucide.createIcons();
+      } catch (err) {
+        wordlistStatus.innerHTML = `<i data-lucide="alert-circle" class="w-3.5 h-3.5 text-amber-500"></i><span>離線或無法連線公開詞彙庫，目前僅使用內建 12 精選字庫</span>`;
+        lucide.createIcons();
+      }
+    }
+
+    async function generateWithGemini(word) {
+      const prompt = `你是台灣高中英文學測名師。請為英文單字 "${word}" 製作繁體中文學測複習資料，嚴格輸出純 JSON（不要 markdown 標記），格式如下：
+{
+  "word": "${word}",
+  "phonetic": "/KK或IPA音標/",
+  "level": "大考中心 Level X",
+  "posSummary": "簡短詞性與中文總覽",
+  "meanings": [
+    {
+      "pos": "v. 或 n. 等",
+      "posLabel": "動詞 或 名詞 等",
+      "chinese": "該詞性的所有核心繁體中文意思",
+      "examples": [
+        { "source": "學測歷屆", "sourceDetail": "學測常考語境", "en": "英文例句", "zh": "繁中翻譯" },
+        { "source": "高中課文", "sourceDetail": "高中必修課文語境", "en": "英文例句", "zh": "繁中翻譯" },
+        { "source": "生活常用語", "sourceDetail": "日常對話", "en": "英文例句", "zh": "繁中翻譯" }
+      ]
+    }
+  ],
+  "verbCollocations": [
+    { "pattern": "動詞 + 介繫詞結構（若無動詞詞性則回傳空陣列 []）", "meaning": "中文意思", "en": "例句", "zh": "中文翻譯" }
+  ],
+  "quiz": [
+    { "question": "學測風格挖空選擇題 ______ ...", "options": ["選項A", "選項B", "選項C", "選項D"], "answer": 0, "explanation": "繁體中文詳解" },
+    { "question": "第2題...", "options": ["A", "B", "C", "D"], "answer": 1, "explanation": "詳解" },
+    { "question": "第3題...", "options": ["A", "B", "C", "D"], "answer": 2, "explanation": "詳解" }
+  ]
+}`;
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.geminiKey)}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { responseMimeType: "application/json" }
+        })
+      });
+      if (!res.ok) throw new Error("Gemini API 請求失敗");
+      const json = await res.json();
+      const text = json.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!text) throw new Error("無回傳內容");
+      const parsed = JSON.parse(text);
+      state.aiCache[word] = parsed;
+      try { localStorage.setItem("gsat_ai_cache_v1", JSON.stringify(state.aiCache)); } catch (e) {}
+      return parsed;
+    }
+
+    function buildAutoQuizFromExtended(word, zhMeaning) {
+      const pool = EXTENDED_KEYS.filter(k => k !== word && EXTENDED_DB[k]?.entries?.length);
+      const pickDistractors = () => {
+        const picked = [];
+        let guard = 0;
+        while (picked.length < 3 && guard < 100 && pool.length >= 3) {
+          guard++;
+          const cand = pool[Math.floor(Math.random() * pool.length)];
+          const raw = EXTENDED_DB[cand].entries[0];
+          const clean = raw.replace(/^(?:n\.|v\.|adj\.|adv\.|prep\.|conj\.|pron\.|[nv]\/[nv])\.?\s*/i, "").trim();
+          if (clean && !picked.includes(clean) && clean !== zhMeaning) picked.push(clean);
+        }
+        while (picked.length < 3) picked.push(["進行；執行", "明顯的；清楚的", "維持；支撐"][picked.length]);
+        return picked;
+      };
+      const distractors = pickDistractors();
+      const opts1 = [zhMeaning, ...distractors];
+      // deterministic shuffle based on word length
+      const ansIdx = word.length % 4;
+      [opts1[0], opts1[ansIdx]] = [opts1[ansIdx], opts1[0]];
+
+      const enDistractors = [];
+      let g2 = 0;
+      while (enDistractors.length < 3 && g2 < 100 && pool.length >= 3) {
+        g2++;
+        const cw = pool[Math.floor(Math.random() * pool.length)];
+        if (!enDistractors.includes(cw)) enDistractors.push(cw);
+      }
+      while (enDistractors.length < 3) enDistractors.push(["approach", "concern", "reflect"][enDistractors.length]);
+      const opts2 = [word, ...enDistractors];
+      const ans2 = (word.charCodeAt(0) || 1) % 4;
+      [opts2[0], opts2[ans2]] = [opts2[ans2], opts2[0]];
+
+      return [
+        {
+          question: `單字「${word}」在高中英文中最核心的中文意思為何？`,
+          options: opts1,
+          answer: ansIdx,
+          explanation: `根據台灣高中英文參考詞彙表，「${word}」的意思為「${zhMeaning}」。`
+        },
+        {
+          question: `下列哪一個英文單字的意思是「${zhMeaning}」？`,
+          options: opts2,
+          answer: ans2,
+          explanation: `「${zhMeaning}」對應的英文單字為 ${word}。`
+        },
+        {
+          question: `在閱讀測驗中看到「${word}」時，最貼近下列哪一組語意？`,
+          options: opts1,
+          answer: ansIdx,
+          explanation: `「${word}」的詞彙定義為「${zhMeaning}」。建議可於上方「AI 擴充設定」填入 Gemini API Key，即可生成情境克漏字測驗！`
+        }
+      ];
+    }
+
+    // Override lookupWord, autocomplete, and online fallback to support 5,800+ wordlist + AI cache
+    const _origLookupWord = lookupWord;
+    lookupWord = async function(rawWord) {
+      const cleaned = rawWord.trim().toLowerCase();
+      if (!cleaned) {
+        showAlert("請先輸入一個英文單字再按查詢。", "warning");
+        return;
+      }
+      hideAlert();
+      autocompleteList.classList.add("hidden");
+      wordInput.value = cleaned;
+      clearInputBtn.classList.toggle("hidden", !cleaned);
+      state.currentWord = cleaned;
+      state.quizAnswers = {};
+      state.quizSubmitted = false;
+      renderQuickChips();
+
+      if (VOCAB_DB[cleaned]) {
+        renderBuiltInWord(VOCAB_DB[cleaned]);
+        return;
+      }
+      if (state.aiCache[cleaned]) {
+        renderBuiltInWord(state.aiCache[cleaned]);
+        return;
+      }
+      if (state.geminiKey) {
+        resultContainer.innerHTML = `
+          <div class="bg-white rounded-2xl border border-violet-200 p-8 text-center space-y-3">
+            <div class="inline-block w-7 h-7 border-3 border-violet-600 border-t-transparent rounded-full animate-spin"></div>
+            <p class="text-sm text-slate-700 font-medium">正在透過 Gemini AI 為「${escapeHtml(cleaned)}」生成完整詞性、三來源例句與三題測驗…</p>
+          </div>
+        `;
+        try {
+          const aiData = await generateWithGemini(cleaned);
+          VOCAB_DB[cleaned] = aiData;
+          renderBuiltInWord(aiData);
+          return;
+        } catch (err) {
+          showAlert("AI 生成失敗，改為使用高中詞彙庫與線上英英字典顯示。", "warning");
+        }
+      }
+      await fetchExtendedAndDictionary(cleaned);
+    };
+
+    async function fetchExtendedAndDictionary(word) {
+      const ext = EXTENDED_DB[word];
+      resultContainer.innerHTML = `
+        <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center space-y-3">
+          <div class="inline-block w-7 h-7 border-3 border-indigo-600 border-t-transparent rounded-full animate-spin"></div>
+          <p class="text-sm text-slate-600">正在查詢「${escapeHtml(word)}」的詞性、例句與測驗題…</p>
+        </div>
+      `;
+
+      let dictEntry = null;
+      try {
+        const res = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(word)}`);
+        if (res.ok) {
+          const json = await res.json();
+          dictEntry = json[0];
+        }
+      } catch (e) {}
+
+      if (!ext && !dictEntry) {
+        showAlert(`找不到單字「${word}」，請確認拼字是否正確，或點選上方「快速測試」單字。`, "error");
+        resultContainer.innerHTML = "";
+        return;
+      }
+
+      const zhRaw = ext ? ext.entries.join(" / ") : "（線上英英字典查詢）";
+      const zhClean = ext ? ext.entries[0].replace(/^(?:n\.|v\.|adj\.|adv\.|prep\.|conj\.|pron\.|[nv]\/[nv])\.?\s*/i, "").trim() : "";
+      const phonetic = dictEntry?.phonetic || dictEntry?.phonetics?.find(p => p.text)?.text || "";
+
+      // Build synthesized object compatible with renderBuiltInWord!
+      const meanings = [];
+      if (dictEntry && dictEntry.meanings?.length) {
+        for (const m of dictEntry.meanings) {
+          const posShort = m.partOfSpeech === "noun" ? "n." : m.partOfSpeech === "verb" ? "v." : m.partOfSpeech === "adjective" ? "adj." : m.partOfSpeech === "adverb" ? "adv." : m.partOfSpeech;
+          const posZh = m.partOfSpeech === "noun" ? "名詞" : m.partOfSpeech === "verb" ? "動詞" : m.partOfSpeech === "adjective" ? "形容詞" : m.partOfSpeech === "adverb" ? "副詞" : m.partOfSpeech;
+          const exList = (m.definitions || []).slice(0, 3).map((d, idx) => ({
+            source: ["高中課文", "學測歷屆", "生活常用語"][idx % 3],
+            sourceDetail: "線上字典英文例句參考",
+            en: d.example || d.definition,
+            zh: d.example ? `釋義：${d.definition}` : "（英文釋義）"
+          }));
+          meanings.push({
+            pos: posShort,
+            posLabel: posZh,
+            chinese: ext ? zhRaw : (m.definitions?.[0]?.definition || ""),
+            examples: exList
+          });
+        }
+      } else if (ext) {
+        meanings.push({
+          pos: "詞彙",
+          posLabel: "高中參考詞彙",
+          chinese: zhRaw,
+          examples: [
+            { source: "高中課文", sourceDetail: "詞彙庫收錄", en: `Review the usage of "${word}" in your textbook.`, zh: zhRaw }
+          ]
+        });
+      }
+
+      const syntheticData = {
+        word,
+        phonetic,
+        level: ext ? "台灣高中 7,000 詞彙庫" : "線上擴充字彙",
+        posSummary: zhRaw,
+        meanings,
+        verbCollocations: [],
+        quiz: ext ? buildAutoQuizFromExtended(word, zhClean || zhRaw) : []
+      };
+
+      if (!state.geminiKey) {
+        showAlert("目前顯示「台灣高中詞彙庫＋線上英英字典」資料。若需要每個詞性專屬的課文／學測／生活三例句與動詞介繫詞搭配，請點右上角「AI 擴充設定」填入免費 Gemini API Key。", "info");
+      }
+
+      // Temporarily store in VOCAB_DB for quiz interaction
+      VOCAB_DB[word] = syntheticData;
+      renderBuiltInWord(syntheticData);
+    }
+
+    // Update autocomplete to search both VOCAB_DB and EXTENDED_KEYS
+    wordInput.addEventListener("input", () => {
+      const val = wordInput.value.trim().toLowerCase();
+      if (!val) return;
+      const curated = Object.keys(VOCAB_DB).filter(w => w.startsWith(val));
+      const extended = EXTENDED_KEYS.filter(w => !VOCAB_DB[w] && w.startsWith(val)).slice(0, 10);
+      const combined = [...curated.slice(0, 5), ...extended].slice(0, 12);
+      if (combined.length === 0) return;
+
+      autocompleteList.innerHTML = combined.map(w => {
+        const isCurated = Boolean(VOCAB_DB[w] && !EXTENDED_DB[w]);
+        const summary = VOCAB_DB[w]?.posSummary || EXTENDED_DB[w]?.entries.join(" / ") || "";
+        return `
+          <button
+            type="button"
+            data-suggest="${w}"
+            class="w-full text-left px-4 py-2.5 hover:bg-indigo-50 flex items-center justify-between gap-2 text-sm"
+          >
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="font-semibold text-slate-900">${w}</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 shrink-0">${VOCAB_DB[w] ? "精選" : "高中字庫"}</span>
+            </div>
+            <span class="text-xs text-slate-500 truncate">${escapeHtml(summary)}</span>
+          </button>
+        `;
+      }).join("");
+      autocompleteList.classList.remove("hidden");
+    });
+
+    // Initialize default word & load 5,800+ Taiwan high school wordlist
+    updateProgressBadge();
+    updateAiStatusDot();
+    lookupWord("appeal");
+    loadTaiwanWordlist();
+  </script>
+</body>
+</html>
