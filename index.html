@@ -1897,7 +1897,13 @@
       try {
         const res = await fetch(url);
         if (!res.ok) throw new Error("Fetch failed");
-        const text = await res.text();
+        const buf = await res.arrayBuffer();
+        let text = new TextDecoder("utf-8").decode(buf);
+        if (text.includes("\uFFFD")) {
+          try {
+            text = new TextDecoder("big5").decode(buf);
+          } catch (e) {}
+        }
         const lines = text.split(/\r?\n/);
         const lineRegex = /^\*?([a-zA-Z][a-zA-Z\-'\/() ]{0,35}?)\s+((?:n\.|v\.|adj\.|adv\.|prep\.|conj\.|pron\.|aux\.|interj\.|[nv]\/[nv]).*)$/i;
         for (const rawLine of lines) {
