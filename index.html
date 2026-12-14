@@ -1892,6 +1892,7 @@
       showAlert("已清除 Gemini API Key。", "info");
     });
 
+    let wordlistPromise = null;
     async function loadTaiwanWordlist() {
       const url = "https://cdn.jsdelivr.net/gh/mahavivo/english-wordlists@master/%E5%8F%B0%E7%81%A3%E9%AB%98%E4%B8%AD%E8%8B%B1%E6%96%87%E5%8F%83%E8%80%83%E8%A9%9E%E5%BD%99%E8%A1%A8.txt";
       try {
@@ -1912,29 +1913,63 @@
           }
         }
         const lines = text.split(/\r?\n/);
-        const lineRegex = /^\*?([a-zA-Z][a-zA-Z\-'\/() ]{0,35}?)\s+((?:n\.|v\.|adj\.|adv\.|prep\.|conj\.|pron\.|aux\.|interj\.|[nv]\/[nv]).*)$/i;
+        const lineRegex = /^\*?([a-zA-Z][a-zA-Z\-'\/(). ]{0,45}?)\s+((?:n\.|v\.|vi\.|vt\.|adj\.|adv\.|a\.|ad\.|prep\.|conj\.|pron\.|aux\.|interj\.|int\.|art\.|num\.|pl\.|[nv]\/[nv]|[\u4e00-\u9fff]).*)$/i;
         for (const rawLine of lines) {
           const line = rawLine.trim();
-          if (!line || line.length < 4) continue;
+          if (!line || line.length < 3) continue;
           const m = line.match(lineRegex);
           if (!m) continue;
-          const rawWord = m[1].replace(/\(.*?\)/g, "").split("/")[0].trim().toLowerCase();
+          const variants = m[1].replace(/\(.*?\)/g, "").split("/").map(v => v.trim().toLowerCase()).filter(Boolean);
           const rest = m[2].trim();
-          if (!rawWord || rawWord.length < 2 || !/^[a-z\-]+$/.test(rawWord)) continue;
-          if (!EXTENDED_DB[rawWord]) {
-            EXTENDED_DB[rawWord] = { word: rawWord, entries: [] };
-            EXTENDED_KEYS.push(rawWord);
+          for (const rawWord of variants) {
+            if (!rawWord || rawWord.length < 2 || !/^[a-z\-' ]+$/.test(rawWord)) continue;
+            if (!EXTENDED_DB[rawWord]) {
+              EXTENDED_DB[rawWord] = { word: rawWord, entries: [] };
+              EXTENDED_KEYS.push(rawWord);
+            }
+            EXTENDED_DB[rawWord].entries.push(rest);
           }
-          EXTENDED_DB[rawWord].entries.push(rest);
         }
         state.extendedLoaded = true;
         state.extendedCount = EXTENDED_KEYS.length;
-        wordlistStatus.innerHTML = `<i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-600"></i><span>已連線載入台灣高中參考詞彙庫：<strong>${state.extendedCount.toLocaleString()}</strong> 個單字（＋線上字典與 AI 無限擴充）</span>`;
+        wordlistStatus.innerHTML = `<i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-600"></i><span>已連線載入台灣高中參考詞彙庫：<strong>${state.extendedCount.toLocaleString()}</strong> 個詞條（＋詞形還原／線上字典與翻譯擴充）</span>`;
         lucide.createIcons();
       } catch (err) {
-        wordlistStatus.innerHTML = `<i data-lucide="alert-circle" class="w-3.5 h-3.5 text-amber-500"></i><span>離線或無法連線公開詞彙庫，目前僅使用內建 12 精選字庫</span>`;
+        state.extendedLoaded = true;
+        wordlistStatus.innerHTML = `<i data-lucide="alert-circle" class="w-3.5 h-3.5 text-amber-500"></i><span>離線或無法連線公開詞彙庫，目前使用內建 12 精選字庫與線上字典</span>`;
         lucide.createIcons();
       }
+    }
+
+    function findWordStem(w) {
+      const hasWord = (cand) => Boolean(VOCAB_DB[cand] || state.aiCache[cand] || EXTENDED_DB[cand]);
+      if (hasWord(w)) return w;
+      const candidates = [];
+      if (w.endsWith("ies") && w.length > 4) candidates.push(w.slice(0, -3) + "y");
+      if (w.endsWith("es") && w.length > 3) candidates.push(w.slice(0, -2), w.slice(0, -1));
+      if (w.endsWith("s") && w.length > 3) candidates.push(w.slice(0, -1));
+      if (w.endsWith("ied") && w.length > 4) candidates.push(w.slice(0, -3) + "y");
+      if (w.endsWith("ed") && w.length > 3) {
+        const base = w.slice(0, -2);
+        candidates.push(base, w.slice(0, -1));
+        if (base.length > 2 && base[base.length - 1] === base[base.length - 2]) {
+          candidates.push(base.slice(0, -1));
+        }
+      }
+      if (w.endsWith("ing") && w.length > 4) {
+        const base = w.slice(0, -3);
+        candidates.push(base, base + "e");
+        if (base.length > 2 && base[base.length - 1] === base[base.length - 2]) {
+          candidates.push(base.slice(0, -1));
+        }
+      }
+      if (w.endsWith("er") && w.length > 3) candidates.push(w.slice(0, -2), w.slice(0, -1));
+      if (w.endsWith("est") && w.length > 4) candidates.push(w.slice(0, -3), w.slice(0, -2));
+      if (w.endsWith("ly") && w.length > 4) candidates.push(w.slice(0, -2), w.slice(0, -2) + "le");
+      for (const c of candidates) {
+        if (hasWord(c)) return c;
+      }
+      return w;
     }
 
     async function generateWithGemini(word) {
@@ -2041,13 +2076,21 @@
     // Override lookupWord, autocomplete, and online fallback to support 5,800+ wordlist + AI cache
     const _origLookupWord = lookupWord;
     lookupWord = async function(rawWord) {
-      const cleaned = rawWord.trim().toLowerCase();
+      let cleaned = rawWord.trim().toLowerCase().replace(/[^a-z\-' ]/g, "").replace(/\s+/g, " ");
       if (!cleaned) {
         showAlert("請先輸入一個英文單字再按查詢。", "warning");
         return;
       }
       hideAlert();
       autocompleteList.classList.add("hidden");
+      if (wordlistPromise && !state.extendedLoaded) {
+        await wordlistPromise;
+      }
+      const matchedStem = findWordStem(cleaned);
+      if (matchedStem !== cleaned) {
+        showAlert(`已自動將變化形「${cleaned}」還原為原形「${matchedStem}」進行查詢。`, "info");
+        cleaned = matchedStem;
+      }
       wordInput.value = cleaned;
       clearInputBtn.classList.toggle("hidden", !cleaned);
       state.currentWord = cleaned;
@@ -2100,14 +2143,28 @@
         }
       } catch (e) {}
 
-      if (!ext && !dictEntry) {
+      let onlineZh = "";
+      if (!ext) {
+        try {
+          const trRes = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(word)}&langpair=en|zh-TW`);
+          if (trRes.ok) {
+            const trJson = await trRes.json();
+            const candidate = (trJson?.responseData?.translatedText || "").trim();
+            if (candidate && candidate.toLowerCase() !== word.toLowerCase()) {
+              onlineZh = candidate;
+            }
+          }
+        } catch (e) {}
+      }
+
+      if (!ext && !dictEntry && !onlineZh) {
         showAlert(`找不到單字「${word}」，請確認拼字是否正確，或點選上方「快速測試」單字。`, "error");
         resultContainer.innerHTML = "";
         return;
       }
 
-      const zhRaw = ext ? ext.entries.join(" / ") : "（線上英英字典查詢）";
-      const zhClean = ext ? ext.entries[0].replace(/^(?:n\.|v\.|adj\.|adv\.|prep\.|conj\.|pron\.|[nv]\/[nv])\.?\s*/i, "").trim() : "";
+      const zhRaw = ext ? ext.entries.join(" / ") : (onlineZh || "（線上英英字典查詢）");
+      const zhClean = ext ? ext.entries[0].replace(/^(?:n\.|v\.|adj\.|adv\.|prep\.|conj\.|pron\.|vi\.|vt\.|a\.|ad\.|[nv]\/[nv])\.?\s*/i, "").trim() : onlineZh;
       const phonetic = dictEntry?.phonetic || dictEntry?.phonetics?.find(p => p.text)?.text || "";
 
       // Build synthesized object compatible with renderBuiltInWord!
@@ -2147,7 +2204,7 @@
         posSummary: zhRaw,
         meanings,
         verbCollocations: [],
-        quiz: ext ? buildAutoQuizFromExtended(word, zhClean || zhRaw) : []
+        quiz: (ext || onlineZh) ? buildAutoQuizFromExtended(word, zhClean || zhRaw) : []
       };
 
       if (!state.geminiKey) {
@@ -2191,8 +2248,8 @@
     // Initialize default word & load 5,800+ Taiwan high school wordlist
     updateProgressBadge();
     updateAiStatusDot();
+    wordlistPromise = loadTaiwanWordlist();
     lookupWord("appeal");
-    loadTaiwanWordlist();
   </script>
 </body>
 </html>
